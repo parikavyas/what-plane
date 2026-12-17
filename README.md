@@ -72,6 +72,7 @@ Browsers only share location over HTTPS or on localhost.
 
 - `api/aircraft.ts`, `api/routes.ts`, `api/flight.ts`, `api/place.ts` the server functions
 - `api/_lib/feeds.ts` feed order, caching and back-off for live aircraft
+- `api/_lib/routes.ts` route lookup (adsb.lol, then adsbdb) and the on-route check
 - `api/_lib/flight.ts` picks the airborne leg out of FlightAware's answer
 - `src/main.ts` location, polling, header and the Nearby list
 - `src/map.ts` the Leaflet street map with you and the planes
