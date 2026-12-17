@@ -1,13 +1,8 @@
-// Flight data from community ADS-B aggregators. Both speak the readsb "v2" JSON
-// format, need no API key and send CORS headers, so the browser can call them directly.
-// airplanes.live asks for at most one request per second; we poll far slower than that.
+// Live aircraft come from our own /api/aircraft function, which asks the community
+// ADS-B networks (adsb.lol, adsb.fi, airplanes.live). The browser can't call those
+// directly: they don't send CORS headers.
 
 import type { LatLon } from "./geo";
-
-export const FEEDS = [
-  "https://api.airplanes.live/v2/point",
-  "https://api.adsb.lol/v2/point",
-] as const;
 
 /** Subset of the readsb aircraft record we use. Every field can be missing. */
 export interface RawAircraft {
@@ -24,31 +19,41 @@ export interface RawAircraft {
   baro_rate?: number; // ft/min
   lat?: number;
   lon?: number;
-  squawk?: string;
-  category?: string;
 }
 
 export interface FeedResponse {
   ac?: RawAircraft[];
-  now?: number;
+  source?: string;
+  stale?: boolean;
+  error?: string;
+}
+
+/** Same rounding the server uses, so phones near each other hit the same CDN cache entry. */
+const snap = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
+
+export function aircraftUrl(at: LatLon, radiusNm: number): string {
+  return `/api/aircraft?lat=${snap(at.lat)}&lon=${snap(at.lon)}&nm=${Math.round(radiusNm)}`;
 }
 
 export async function fetchAircraft(
   at: LatLon,
   radiusNm: number,
   fetchImpl: typeof fetch = fetch,
-): Promise<RawAircraft[]> {
-  const radius = Math.min(250, Math.max(1, Math.round(radiusNm)));
-  let lastError: unknown;
-  for (const base of FEEDS) {
-    try {
-      const res = await fetchImpl(`${base}/${at.lat.toFixed(4)}/${at.lon.toFixed(4)}/${radius}`);
-      if (!res.ok) throw new Error(`${base} answered ${res.status}`);
-      const body = (await res.json()) as FeedResponse;
-      return body.ac ?? [];
-    } catch (err) {
-      lastError = err;
-    }
+): Promise<FeedResponse & { ac: RawAircraft[] }> {
+  let res: Response;
+  try {
+    res = await fetchImpl(aircraftUrl(at, radiusNm));
+  } catch {
+    throw new Error("no internet connection");
   }
-  throw lastError instanceof Error ? lastError : new Error("No flight feed reachable");
+  let body: FeedResponse = {};
+  try {
+    body = (await res.json()) as FeedResponse;
+  } catch {
+    // A non-JSON reply means the /api functions aren't running (for example a plain static host).
+  }
+  if (!res.ok || !Array.isArray(body.ac)) {
+    throw new Error(body.error ?? `the plane server answered ${res.status}`);
+  }
+  return { ...body, ac: body.ac };
 }
