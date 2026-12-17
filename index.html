@@ -3,20 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#eef1f4" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#8fd3f4" />
+    <meta name="description" content="See which planes are flying around and above you." />
     <title>What Plane</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="What Plane" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div class="wrap">
-      <header class="masthead">
+    <header class="masthead">
+      <div class="top">
         <div class="where">
           <h1 id="place">What plane is that?</h1>
           <p id="coords" class="mono">Allow location to see the planes around you.</p>
@@ -26,26 +33,55 @@
           <p id="clock" class="clock"></p>
           <p id="date" class="date"></p>
         </div>
-      </header>
+      </div>
+      <div class="radius">
+        <span id="radius-label">Radius</span>
+        <div class="seg" role="group" aria-labelledby="radius-label">
+          <button type="button" data-km="20" aria-pressed="true">20 km</button>
+          <button type="button" data-km="40" aria-pressed="false">40 km</button>
+          <button type="button" data-km="60" aria-pressed="false">60 km</button>
+          <button type="button" data-km="80" aria-pressed="false">80 km</button>
+        </div>
+      </div>
+    </header>
 
-      <button id="locate" type="button">Find planes around me</button>
+    <main class="wrap">
+      <button id="locate" class="primary" type="button">Find planes around me</button>
+      <button id="install" class="install" type="button" hidden>Install What Plane on this phone</button>
+      <p id="ios-tip" class="tip" hidden>
+        To install: tap the Share button, then <b>Add to Home Screen</b>.
+        <button id="ios-tip-close" type="button" class="link">Got it</button>
+      </p>
 
-      <section id="map-panel" class="map-panel" hidden aria-label="Map of planes around you">
-        <div id="map"></div>
-        <p id="status" class="status" role="status"></p>
-      </section>
+      <div class="views">
+        <section id="heights-panel" class="card heights-panel" hidden aria-labelledby="heights-title">
+          <div class="card-head">
+            <h2 id="heights-title">Heights</h2>
+            <span class="hint">side view, lined up with the map</span>
+          </div>
+          <div id="heights" class="heights"></div>
+        </section>
 
-      <details id="nearby" class="nearby" open hidden>
-        <summary><h2>Nearby</h2> <span id="count"></span></summary>
+        <section id="map-panel" class="card map-panel" hidden aria-label="Map of planes around you">
+          <div id="map"></div>
+          <p id="status" class="status" role="status"></p>
+        </section>
+      </div>
+
+      <section id="nearby" class="nearby" hidden aria-labelledby="nearby-title">
+        <div class="list-head">
+          <h2 id="nearby-title">Nearby</h2>
+          <span id="count"></span>
+        </div>
         <ol id="list" aria-live="polite"></ol>
-      </details>
+      </section>
 
       <footer>
         Planes from <a href="https://adsb.lol">adsb.lol</a>, <a href="https://adsb.fi">adsb.fi</a> and
         <a href="https://airplanes.live">airplanes.live</a>, community ADS-B networks. Times from
         <a href="https://www.flightaware.com">FlightAware</a> when set up. Not for navigation.
       </footer>
-    </div>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

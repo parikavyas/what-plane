@@ -3,13 +3,29 @@
 Open it on your phone and see which planes are flying around and above you.
 
 The app asks for your location and shows a street map (OpenStreetMap) with you at
-the centre, a 20 km ring, and every plane inside it as an arrow pointing the way
-it's flying. Above the map: where you are, your coordinates, which way your phone
-is facing (tap to turn on the compass) and the time. Below it, a folding "Nearby"
-list ranks the planes by how high they are in your sky. Each row shows the flight
-number, the airline and aircraft type, origin and destination, take-off and
-landing times (when FlightAware is set up), and where to look. It refreshes every
-10 seconds and pauses when the tab is hidden.
+the centre, a ring at the radius you pick (20, 40, 60 or 80 km, remembered for next
+time), and every plane inside it as an arrow pointing the way it's flying. Above the
+map, a **Heights** side view lines the same planes up left to right with the map, so
+planes stacked over the same spot show at their own altitudes. Below it, the
+**Nearby** list: tap a row (or a plane on the map or heights view) and it opens to
+show origin and destination, take-off and landing times with a progress bar (when
+FlightAware is set up), height, speed, where to look, airline, aircraft and whether
+it's climbing or descending. It refreshes every 10 seconds and pauses when hidden.
+
+Colours: sky blue, black text, orange for whatever is picked, white cards, silver grey.
+
+## Install it on a phone
+
+It's a web app you can add to your home screen, where it opens full screen with its
+own icon and keeps your location and compass permissions:
+
+- **iPhone / iPad (Safari):** tap Share, then **Add to Home Screen**. The app shows
+  this tip until you dismiss it.
+- **Android (Chrome) and desktop Chrome or Edge:** tap **Install What Plane** in the
+  app, or use the browser menu's Install app.
+
+`public/manifest.webmanifest` and the icons in `public/icons/` describe the app;
+`public/sw.js` keeps the app's own files so it opens fast, and never caches plane data.
 
 ## How the data flows
 
