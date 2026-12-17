@@ -40,6 +40,24 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); 
 button.link { background: none; color: var(--accent); padding: 0; font-weight: 500; font-size: 12.5px; border-radius: 0; text-align: left; }
 button.link:disabled { color: var(--muted); cursor: default; }
 
+#sky { margin-top: 12px; display: grid; justify-items: center; gap: 8px; }
+#radar { width: 100%; max-width: 360px; }
+.radar { display: block; width: 100%; height: auto; overflow: visible; }
+.radar-bg { fill: var(--surface); stroke: var(--border); }
+.radar-ring { fill: none; stroke: var(--border); stroke-dasharray: 3 4; }
+.radar-ring-label { fill: var(--muted); font-size: 9px; }
+.radar-cardinal { fill: var(--muted); font-size: 12px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.radar-cardinal.north { fill: var(--accent); }
+.radar-you { fill: var(--text); }
+.radar-plane { fill: var(--muted); }
+.radar-plane.top { fill: var(--accent); }
+.radar-label { font-size: 10px; fill: var(--text); }
+.radar-plane.top .radar-label { font-weight: 700; }
+button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--border); padding: 8px 16px; }
+button:disabled { opacity: 0.6; cursor: default; }
+.what { margin: 4px 0 0; font-weight: 600; }
+.route { margin: 2px 0 0; }
+.plane .type { font-size: 0.85rem; }
 .masthead { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
 .where { display: grid; gap: 3px; min-width: 0; }
 h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 26px; line-height: 1.05; text-wrap: balance; }

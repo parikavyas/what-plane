@@ -60,9 +60,9 @@ Browsers only share location over HTTPS or on localhost.
 - `src/compass.ts` which way the phone is facing
 - `src/feed.ts` asks `/api/aircraft` for planes
 - `src/aircraft.ts` turns raw records into sorted sightings
-- `src/geo.ts` distance, bearing and elevation-angle maths
+- `src/radar.ts` radar geometry, compass heading and the SVG drawing
+- `src/sky.ts` puts the radar on the page and follows the phone's compass
 - `src/airlines.ts` airline names from callsign prefixes (DAL123 is Delta)
 - `src/types.ts` plain names for aircraft type codes (B38M is a Boeing 737 MAX 8)
 - `src/routes.ts` looks up and caches flight routes
-- `src/flights.ts` looks up and caches take-off and landing times
-- `src/radar.ts` compass heading maths (and the older radar drawing)
+- `src/main.ts` geolocation, polling and the UI

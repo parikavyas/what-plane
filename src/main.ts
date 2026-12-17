@@ -1,6 +1,11 @@
 import { toSightings, type Sighting } from "./aircraft";
 import { compassSupported, startCompass } from "./compass";
 import { fetchAircraft } from "./feed";
+import { compassPoint, type LatLon } from "./geo";
+import { formatRoute, RouteCache } from "./routes";
+import { updateSky } from "./sky";
+
+const RADIUS_NM = 15;
 import { clockTime, FlightTimesCache, type Airport as TimesAirport } from "./flights";
 import { compassPoint, M_PER_NM, type LatLon } from "./geo";
 import { SkyMap } from "./map";
@@ -108,6 +113,19 @@ function airportBlock(a: { code: string | null; city: string | null } | null, ti
   return el;
 }
 
+async function refresh() {
+  if (!viewer) return;
+  try {
+    const raw = await fetchAircraft(viewer, RADIUS_NM);
+    const sightings = toSightings(raw, viewer).slice(0, MAX_SHOWN);
+    shown = sightings;
+    render();
+    updateSky(sightings, RADIUS_NM);
+    void loadRoutes(sightings);
+    setStatus(
+      sightings.length
+        ? `${sightings.length} plane${sightings.length === 1 ? "" : "s"} within ${RADIUS_NM} nm · updated ${new Date().toLocaleTimeString()}`
+        : `No planes in the air within ${RADIUS_NM} nm right now.`,
 const routeAirport = (a: RouteAirport): TimesAirport => ({ code: a.iata ?? a.icao, city: a.city });
 
 function row(s: Sighting, i: number): HTMLLIElement {
