@@ -2,6 +2,7 @@
 // ADS-B networks (adsb.lol, adsb.fi, airplanes.live). The browser can't call those
 // directly: they don't send CORS headers.
 
+import { apiUrl } from "./api";
 import type { LatLon } from "./geo";
 
 /** Subset of the readsb aircraft record we use. Every field can be missing. */
@@ -32,7 +33,7 @@ export interface FeedResponse {
 const snap = (n: number) => (Math.round(n * 100) / 100).toFixed(2);
 
 export function aircraftUrl(at: LatLon, radiusNm: number): string {
-  return `/api/aircraft?lat=${snap(at.lat)}&lon=${snap(at.lon)}&nm=${Math.round(radiusNm)}`;
+  return apiUrl(`/api/aircraft?lat=${snap(at.lat)}&lon=${snap(at.lon)}&nm=${Math.round(radiusNm)}`);
 }
 
 export async function fetchAircraft(

@@ -14,7 +14,33 @@ it's climbing or descending. It refreshes every 10 seconds and pauses when hidde
 
 Colours: sky blue, black text, orange for whatever is picked, white cards, silver grey.
 
-## Install it on a phone
+## The Android app
+
+What Plane is also a real Android app, built with [Capacitor](https://capacitorjs.com):
+the same screens, packed into an app that uses the phone's own location service and
+compass and asks for them with the normal system prompts.
+
+**Install it:** on your Android phone, open
+https://github.com/parikavyas/what-plane/releases/tag/android-latest, tap
+`what-plane.apk`, then **Install**. The first time, Android asks you to allow installing
+apps from your browser. Each push to `main` builds a fresh one there, and it installs as
+an update over the last. Every pull request's checks also attach a test build
+(Actions > Android app > Artifacts).
+
+The app fetches plane data from the Vercel site's `api/` functions, at
+`https://what-plane-ara-f580.vercel.app` unless the repository variable `APP_API_BASE`
+says otherwise (Settings > Secrets and variables > Actions > Variables).
+
+These builds are signed with a shared test key (`android/app/test-signing.keystore`),
+which is fine for your own phone but not for the Play Store; a store release needs a
+private key kept as a secret. The `ios/` folder holds the iPhone project, which needs a
+Mac with Xcode to build (`npx cap open ios`).
+
+To work on the app: `npm run build && npx cap sync`, then `npx cap open android` opens
+it in Android Studio. The Capacitor tools need Node 24 or newer. App icons and splash
+screens come from `assets/` (`npx @capacitor/assets generate`).
+
+## Install the website on a phone
 
 It's a web app you can add to your home screen, where it opens full screen with its
 own icon and keeps your location and compass permissions:
@@ -77,6 +103,9 @@ Browsers only share location over HTTPS or on localhost.
 - `src/main.ts` location, polling, header and the Nearby list
 - `src/map.ts` the Leaflet street map with you and the planes
 - `src/compass.ts` which way the phone is facing
+- `src/location.ts` where you are (phone's location service in the app, browser's on the site)
+- `src/api.ts` the address of the `api/` functions (same site, or the Vercel site from the app)
+- `capacitor.config.ts`, `android/`, `ios/` the phone app
 - `src/feed.ts` asks `/api/aircraft` for planes
 - `src/aircraft.ts` turns raw records into sorted sightings
 - `src/geo.ts` distance, bearing and elevation-angle maths
