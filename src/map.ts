@@ -21,8 +21,11 @@ export class SkyMap {
     el: HTMLElement,
     private radiusM: number,
     private onPick: (id: string) => void,
+    onView: () => void = () => {},
   ) {
     this.map = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.25 });
+    // The heights view lines up with the map, so it redraws whenever the map moves.
+    this.map.on("move zoom resize", onView);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -42,8 +45,32 @@ export class SkyMap {
       this.ring.setLatLng(ll);
       this.you!.setLatLng(ll);
     }
+    this.fit();
+  }
+
+  /** Changes the search radius: the ring grows or shrinks and the map zooms to fit it. */
+  setRadius(radiusM: number) {
+    this.radiusM = radiusM;
+    this.ring?.setRadius(radiusM);
+    this.fit();
+  }
+
+  private fit() {
+    if (!this.centre) return;
     // toBounds works before the map has a view; the circle's own getBounds doesn't.
-    this.map.fitBounds(ll.toBounds(this.radiusM * 2), { padding: [8, 8] });
+    const ll = L.latLng(this.centre.lat, this.centre.lon);
+    this.map.fitBounds(ll.toBounds(this.radiusM * 2), { padding: [8, 8], animate: false });
+  }
+
+  /** Horizontal pixel position of a point on the map, for lining things up with it. */
+  xOf(at: LatLon): number {
+    return this.map.latLngToContainerPoint([at.lat, at.lon]).x;
+  }
+
+  /** Fixes the map's size after its box changed (Leaflet doesn't notice by itself). */
+  resize() {
+    this.map.invalidateSize();
+    this.fit();
   }
 
   /** Points the "you" marker's cone the way the phone is facing (null hides it). */
@@ -52,17 +79,18 @@ export class SkyMap {
     this.you?.setIcon(this.youIcon());
   }
 
-  update(sightings: Sighting[], topId: string | null) {
+  update(sightings: Sighting[], pickedId: string | null) {
     const seen = new Set<string>();
     for (const s of sightings) {
       seen.add(s.id);
-      const icon = planeIcon(s, s.id === topId);
+      const icon = planeIcon(s, s.id === pickedId);
       const pos = L.latLng(s.position.lat, s.position.lon);
       const existing = this.planes.get(s.id);
       if (existing) {
-        existing.setLatLng(pos).setIcon(icon);
+        existing.setLatLng(pos).setIcon(icon).setZIndexOffset(s.id === pickedId ? 1000 : 0);
       } else {
         const m = L.marker(pos, { icon, keyboard: true, title: s.callsign ?? s.id }).addTo(this.map);
+        m.setZIndexOffset(s.id === pickedId ? 1000 : 0);
         m.on("click", () => this.onPick(s.id));
         this.planes.set(s.id, m);
       }
@@ -89,11 +117,11 @@ export class SkyMap {
   }
 }
 
-function planeIcon(s: Sighting, top: boolean): L.DivIcon {
+function planeIcon(s: Sighting, picked: boolean): L.DivIcon {
   const rot = Math.round(s.trackDeg ?? 0);
   const label = escapeHtml(s.callsign ?? s.registration ?? s.id.toUpperCase());
   return L.divIcon({
-    className: top ? "plane-icon top" : "plane-icon",
+    className: picked ? "plane-icon picked" : "plane-icon",
     html: `<svg viewBox="0 0 24 24" style="transform:rotate(${rot}deg)"><path d="${PLANE_PATH}"/></svg><span>${label}</span>`,
     iconSize: [26, 26],
     iconAnchor: [13, 13],
