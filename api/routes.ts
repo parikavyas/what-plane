@@ -1,8 +1,10 @@
-// POST /api/routes → adsb.lol's route lookup (origin and destination by callsign).
+// POST /api/routes → origin and destination by callsign (adsb.lol, then adsbdb; see _lib/routes.ts).
 
-import { fetchWithTimeout, json, USER_AGENT } from "./_lib/http.js";
+import { json } from "./_lib/http.js";
+import { RouteLookup, type PlaneQuery } from "./_lib/routes.js";
 
 const MAX_PLANES = 25;
+const lookup = new RouteLookup();
 
 export async function POST(request: Request): Promise<Response> {
   let planes: unknown;
@@ -14,19 +16,10 @@ export async function POST(request: Request): Promise<Response> {
   if (!Array.isArray(planes) || planes.length === 0 || planes.length > MAX_PLANES) {
     return json({ error: `Send 1 to ${MAX_PLANES} planes` }, { status: 400 });
   }
-  const clean = planes
+  const clean: PlaneQuery[] = planes
     .map((p) => p as { callsign?: unknown; lat?: unknown; lng?: unknown })
-    .filter((p) => typeof p.callsign === "string" && typeof p.lat === "number" && typeof p.lng === "number")
-    .map((p) => ({ callsign: (p.callsign as string).slice(0, 10), lat: p.lat, lng: p.lng }));
-  try {
-    const res = await fetchWithTimeout("https://api.adsb.lol/api/0/routeset", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "User-Agent": USER_AGENT },
-      body: JSON.stringify({ planes: clean }),
-    });
-    if (!res.ok) return json({ error: `Route lookup answered ${res.status}` }, { status: 502 });
-    return json(await res.json());
-  } catch {
-    return json({ error: "Route lookup is unreachable" }, { status: 502 });
-  }
+    .filter((p) => typeof p.callsign === "string" && /^[A-Z0-9]{2,10}$/i.test(p.callsign.trim()) && typeof p.lat === "number" && typeof p.lng === "number")
+    .map((p) => ({ callsign: (p.callsign as string).trim().toUpperCase(), lat: p.lat as number, lng: p.lng as number }));
+  if (!clean.length) return json([]);
+  return json(await lookup.lookup(clean));
 }

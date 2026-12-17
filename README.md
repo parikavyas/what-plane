@@ -36,7 +36,9 @@ app talks only to its own small server functions in `api/`, which Vercel runs:
   near you. Like God's Eye View's proxy, it caches answers for a few seconds,
   backs off from a feed that says "slow down", and serves the last good answer if
   every feed is down.
-- `POST /api/routes` asks adsb.lol's route database for origin and destination.
+- `POST /api/routes` finds origin and destination: adsb.lol's route database first,
+  then adsbdb.com (adsb.lol often answers with nothing). A route only shows if the
+  plane is near the path between the two airports, so out-of-date routes are left out.
 - `GET /api/flight` asks FlightAware AeroAPI for take-off and landing times. It
   only works when the `FLIGHTAWARE_API_KEY` environment variable is set; without
   it the rows simply show no times.
@@ -70,6 +72,7 @@ Browsers only share location over HTTPS or on localhost.
 
 - `api/aircraft.ts`, `api/routes.ts`, `api/flight.ts`, `api/place.ts` the server functions
 - `api/_lib/feeds.ts` feed order, caching and back-off for live aircraft
+- `api/_lib/routes.ts` route lookup (adsb.lol, then adsbdb) and the on-route check
 - `api/_lib/flight.ts` picks the airborne leg out of FlightAware's answer
 - `src/main.ts` location, polling, header and the Nearby list
 - `src/map.ts` the Leaflet street map with you and the planes
