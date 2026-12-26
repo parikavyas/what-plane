@@ -34,6 +34,9 @@
           <p id="date" class="date"></p>
         </div>
       </div>
+      <div class="places" role="group" aria-label="Whose sky to watch">
+        <div id="place-chips" class="chips"></div>
+      </div>
       <div class="radius">
         <span id="radius-label">Radius</span>
         <div class="seg" role="group" aria-labelledby="radius-label">
@@ -82,6 +85,26 @@
         <a href="https://www.flightaware.com">FlightAware</a> when set up. Not for navigation.
       </footer>
     </main>
+    <dialog id="places-dialog" class="sheet" aria-labelledby="places-title">
+      <div class="sheet-head">
+        <h2 id="places-title">Your places</h2>
+        <button id="places-close" type="button" class="link">Done</button>
+      </div>
+      <p class="sheet-hint">Save somewhere, like home, and tap it at the top to see the planes in the sky there, wherever you are.</p>
+      <ul id="saved-list" class="saved-list"></ul>
+      <h3>Add a place</h3>
+      <label class="field">
+        <span>Call it</span>
+        <input id="place-name" type="text" maxlength="30" value="Home" autocomplete="off" />
+      </label>
+      <form id="place-search" class="search">
+        <input id="place-q" type="search" placeholder="Area or address, e.g. Kothrud, Pune" aria-label="Search for a place" autocomplete="off" />
+        <button type="submit">Search</button>
+      </form>
+      <p id="place-msg" class="sheet-hint" role="status"></p>
+      <ol id="place-results" class="results"></ol>
+      <button id="place-here" type="button" class="install" hidden>Save where I am now</button>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

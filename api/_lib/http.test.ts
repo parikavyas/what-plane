@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placeName } from "../place";
+import { placeName, toResults } from "../place";
 import { parsePoint } from "./http";
 
 describe("parsePoint", () => {
@@ -22,5 +22,16 @@ describe("placeName", () => {
   it("doesn't repeat a town that is also the wider area", () => {
     expect(placeName({ town: "Staines", county: "Surrey" })).toBe("Staines, Surrey");
     expect(placeName({ city: "Paris" })).toBe("Paris");
+  });
+});
+
+describe("toResults", () => {
+  it("keeps a short name and the full line for each search hit", () => {
+    expect(
+      toResults([
+        { lat: "18.5074", lon: "73.8077", display_name: "Kothrud, Pune City, Pune, Maharashtra, India", address: { suburb: "Kothrud", city: "Pune", state: "Maharashtra" } },
+        { lat: "nope", lon: "1", display_name: "Broken" },
+      ]),
+    ).toEqual([{ name: "Kothrud, Pune", detail: "Kothrud, Pune City, Pune, Maharashtra, India", lat: 18.5074, lon: 73.8077 }]);
   });
 });
