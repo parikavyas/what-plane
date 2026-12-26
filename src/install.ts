@@ -6,6 +6,8 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
+import { Capacitor } from "@capacitor/core";
+
 const TIP_KEY = "what-plane:ios-tip-dismissed";
 
 export function isStandalone(): boolean {
@@ -23,6 +25,8 @@ export function isIosBrowser(ua: string, maxTouchPoints: number): boolean {
 }
 
 export function setupInstall(): void {
+  // Already a real app: no service worker, no install button or tip.
+  if (Capacitor.isNativePlatform()) return;
   if ("serviceWorker" in navigator && import.meta.env.PROD) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("/sw.js").catch(() => {

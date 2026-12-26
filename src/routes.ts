@@ -3,9 +3,10 @@
 // Routes are crowd-sourced, so we only show ones adsb.lol marks as plausible for
 // where the plane actually is.
 
+import { apiUrl } from "./api";
 import type { LatLon } from "./geo";
 
-export const ROUTESET_URL = "/api/routes";
+export const ROUTESET_URL = apiUrl("/api/routes");
 
 export interface Airport {
   iata: string | null;

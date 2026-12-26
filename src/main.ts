@@ -4,7 +4,9 @@ import { fetchAircraft } from "./feed";
 import { clockTime, FlightTimesCache, type Airport as TimesAirport, type FlightTimes } from "./flights";
 import { compassPoint, M_PER_NM, type LatLon } from "./geo";
 import { renderHeights } from "./heights";
+import { apiUrl } from "./api";
 import { setupInstall } from "./install";
+import { canStartWithoutTap, locationSupported, watchLocation } from "./location";
 import { SkyMap } from "./map";
 import { describeFlight, flightProgress, RADII_KM, savedRadius } from "./details";
 import { RouteCache, type Airport as RouteAirport } from "./routes";
@@ -85,7 +87,7 @@ async function loadPlace(at: LatLon) {
   if (key === placeFor) return;
   placeFor = key;
   try {
-    const res = await fetch(`/api/place?lat=${at.lat.toFixed(2)}&lon=${at.lon.toFixed(2)}`);
+    const res = await fetch(apiUrl(`/api/place?lat=${at.lat.toFixed(2)}&lon=${at.lon.toFixed(2)}`));
     const body = (await res.json()) as { name?: string | null };
     if (body.name) placeEl.textContent = body.name;
   } catch {
@@ -311,15 +313,15 @@ async function loadRoutes(sightings: Sighting[]) {
 }
 
 function start() {
-  if (!("geolocation" in navigator)) {
+  if (!locationSupported()) {
     coordsEl.textContent = "This browser can't share your location.";
     return;
   }
   coordsEl.textContent = "Finding you…";
-  navigator.geolocation.watchPosition(
-    (pos) => {
+  void watchLocation(
+    (at) => {
       const first = viewer == null;
-      viewer = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      viewer = at;
       showViewer(viewer);
       if (first) {
         locateBtn.hidden = true;
@@ -336,8 +338,7 @@ function start() {
         timer = window.setInterval(refresh, REFRESH_MS);
       }
     },
-    (err) => (coordsEl.textContent = `Location unavailable: ${err.message}`),
-    { enableHighAccuracy: false, maximumAge: 60_000 },
+    (message) => (coordsEl.textContent = `Location unavailable: ${message}`),
   );
 }
 
@@ -354,9 +355,7 @@ document.addEventListener("visibilitychange", () => {
 locateBtn.addEventListener("click", start);
 
 // If location was allowed before (always true once installed and used), skip the button.
-navigator.permissions
-  ?.query({ name: "geolocation" })
-  .then((p) => p.state === "granted" && start())
-  .catch(() => {});
+// The phone app asks with the system prompt straight away.
+void canStartWithoutTap().then((ok) => ok && start());
 
 setupInstall();

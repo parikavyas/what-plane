@@ -2,6 +2,7 @@
 // Each flight is looked up at most once every 20 minutes, which keeps the free
 // FlightAware allowance going a long way.
 
+import { apiUrl } from "./api";
 export interface Airport {
   code: string | null;
   city: string | null;
@@ -54,7 +55,7 @@ export class FlightTimesCache {
   private async one(callsign: string): Promise<boolean> {
     this.pending.add(callsign);
     try {
-      const res = await this.fetchImpl(`/api/flight?callsign=${encodeURIComponent(callsign)}`);
+      const res = await this.fetchImpl(apiUrl(`/api/flight?callsign=${encodeURIComponent(callsign)}`));
       const body = (await res.json()) as { available?: boolean; flight?: FlightTimes | null };
       if (body.available === false) {
         this.available = false;
