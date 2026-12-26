@@ -12,6 +12,13 @@ show origin and destination, take-off and landing times with a progress bar (whe
 FlightAware is set up), height, speed, where to look, airline, aircraft and whether
 it's climbing or descending. It refreshes every 10 seconds and pauses when hidden.
 
+**Saved places:** tap **+ Add a place, like home** at the top, search for an area or
+address (for example "Kothrud, Pune"), and it's saved as a chip next to **Near me**. Tap
+a chip to watch the sky over that place from anywhere, no location needed; the app opens
+on whichever you picked last. Planes on course to fly over the centre within half an
+hour get an orange "Over Home in 4 min" tag. Places stay on the device (localStorage);
+search goes through `/api/place?q=` (OpenStreetMap's Nominatim).
+
 Colours: sky blue, black text, orange for whatever is picked, white cards, silver grey.
 
 ## The Android app
